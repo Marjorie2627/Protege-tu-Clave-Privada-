@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ Protege tu Clave Privada - Quiz Interactivo</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f4f4f4; }
+        .quiz-container { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .question { font-size: 1.2em; margin-bottom: 20px; }
+        .options { list-style: none; padding: 0; }
+        .options li { margin: 10px 0; }
+        .options input { margin-right: 10px; }
+        button { background: #f39c12; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; }
+        button:hover { background: #e67e22; }
+        #result { margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>🛡️ Protege tu Clave Privada</h1>
+        <p>Basado en Capítulos 7 y 9 de Mi Primer Bitcoin. ¡Aprende autocustodia!</p>
+        <div id="quiz"></div>
+        <button id="nextBtn" style="display:none;">Siguiente</button>
+        <button id="startBtn">Iniciar Quiz</button>
+        <div id="result"></div>
+        <button id="restartBtn" style="display:none;">Reiniciar</button>
+    </div>
+
+    <script>
+        const questions = [
+            {"question": "¿Qué es una clave privada en Bitcoin?", "options": ["Una dirección pública para recibir fondos", "La contraseña secreta que controla tus bitcoins", "Un código para minar bloques", "La frase semilla completa"], "correct": 1},
+            {"question": "¿Por qué nunca debes compartir tu clave privada?", "options": ["Porque es visible para todos", "Porque cualquiera puede robar tus fondos", "Porque invalida tu wallet", "Porque caduca rápido"], "correct": 1},
+            {"question": "¿Qué puedes hacer con la clave pública?", "options": ["Gastarla", "Compartirla para recibir pagos", "Generar nuevas wallets", "Minar Bitcoin"], "correct": 1},
+            {"question": "¿Qué pasa si pierdes tu clave privada sin backup?", "options": ["Puedes recuperarla con email", "Pierdes acceso permanente a tus fondos", "Bitcoin te la restaura", "La red la regenera"], "correct": 1},
+            {"question": "\"Don't trust, verify\" significa:", "options": ["Confía en todos", "Verifica siempre tú mismo", "Comparte todo", "Usa wallets custodiales"], "correct": 1},
+            {"question": "La autocustodia es:", "options": ["Guardar en exchanges", "Controlar tus propias claves", "Pedir ayuda a bancos", "Ignorar backups"], "correct": 1},
+            {"question": "¿Qué genera una wallet Bitcoin?", "options": ["Solo clave pública", "Par de claves pública/privada", "Solo frase semilla", "Dirección de email"], "correct": 1},
+            {"question": "Si compartes tu clave privada:", "options": ["Ganas sats", "Pierdes control de fondos", "Mejoras seguridad", "Nada pasa"], "correct": 1},
+            {"question": "La frase semilla sirve para:", "options": ["Recuperar tu wallet", "Enviar transacciones", "Minar", "Comprar fiat"], "correct": 0},
+            {"question": "En el Capítulo 9, claves públicas son:", "options": ["Secretas", "Derivadas de privadas y seguras de compartir", "Iguales a privadas", "Opcionales"], "correct": 1},
+            {"question": "Wallet no custodial como:", "options": ["Exchange centralizado", "BlueWallet o Sparrow", "PayPal", "Banco tradicional"], "correct": 1},
+            {"question": "Consecuencia de backup malo:", "options": ["Fondos seguros", "Pérdida irreversible", "Red te avisa", "Se regenera"], "correct": 1}
+        ];
+        let currentQuestion = 0;
+        let score = 0;
+        let answers = [];
+
+        const quizDiv = document.getElementById('quiz');
+        const nextBtn = document.getElementById('nextBtn');
+        const startBtn = document.getElementById('startBtn');
+        const resultDiv = document.getElementById('result');
+        const restartBtn = document.getElementById('restartBtn');
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            quizDiv.innerHTML = `
+                <div class="question">${q.question}</div>
+                <ul class="options">
+                    ${q.options.map((opt, i) => `<li><input type="radio" name="ans" value="${i}"> ${opt}</li>`).join('')}
+                </ul>
+            `;
+        }
+
+        function showResult() {
+            quizDiv.style.display = 'none';
+            nextBtn.style.display = 'none';
+            const percentage = (score / questions.length) * 100;
+            resultDiv.innerHTML = `¡Puntuación: ${score}/${questions.length} (${percentage.toFixed(0)}%)<br>
+                ${percentage >= 80 ? '¡Excelente! Eres un experto en autocustodia.' : '¡Practica más! Recuerda: Never share your private key.'}`;
+            restartBtn.style.display = 'block';
+        }
+
+        startBtn.onclick = () => {
+            startBtn.style.display = 'none';
+            loadQuestion();
+            nextBtn.style.display = 'block';
+        };
+
+        nextBtn.onclick = () => {
+            const selected = document.querySelector('input[name="ans"]:checked');
+            if (!selected) return alert('Selecciona una opción');
+            const answer = parseInt(selected.value);
+            answers.push(answer);
+            if (answer === questions[currentQuestion].correct) score++;
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        };
+
+        restartBtn.onclick = () => {
+            currentQuestion = 0;
+            score = 0;
+            answers = [];
+            quizDiv.style.display = 'block';
+            resultDiv.innerHTML = '';
+            restartBtn.style.display = 'none';
+            nextBtn.style.display = 'block';
+            startBtn.style.display = 'none';
+            loadQuestion();
+        };
+    </script>
+</body>
+</html>
